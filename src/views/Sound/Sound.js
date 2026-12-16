@@ -40,6 +40,9 @@ const deviceLabels = {
 const deviceLabel = (device) => {
 	const label = $L(deviceLabels[device.deviceName] || device.deviceName);
 	const detail = device.deviceNameDetail;
+	if (!device.connected) {
+		return label + ' (' + $L('not connected') + ')';
+	}
 	if (detail && detail !== device.deviceName) {
 		return label + ' (' + detail + ')';
 	}
@@ -84,8 +87,12 @@ class Sound extends React.Component {
 
 	handleDeviceList = (res) => {
 		const list = (res && res.deviceList) || [];
-		// Only display 0 has a screen; offer the devices that can be used there
-		const usable = list.filter((d) => d.connected && (d.displayId === undefined || d.displayId === 0));
+		// Only display 0 has a screen; list every device audiod supports there.
+		// Unplugged ones are shown greyed out (audiod ignores a switch to them),
+		// with the connected ones first.
+		const usable = list
+			.filter((d) => d.displayId === undefined || d.displayId === 0)
+			.sort((a, b) => Number(Boolean(b.connected)) - Number(Boolean(a.connected)));
 		this.setState({
 			loaded: true,
 			error: null,
@@ -160,6 +167,7 @@ class Sound extends React.Component {
 			<RadioItem
 				key={device.deviceName}
 				selected={device.active}
+				disabled={!device.connected}
 				onToggle={() => onSelect(device.deviceName)}
 				data-component-id={idPrefix + '-' + device.deviceName}
 			>

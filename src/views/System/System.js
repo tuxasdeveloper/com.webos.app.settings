@@ -23,19 +23,21 @@ import LS2Request from '@enact/webos/LS2Request';
 import {EndPoints} from '../../store/service';
 import css from './System.module.less';
 
-// com.webos.service.power2 accepts only these reasons
+// com.webos.service.power2 accepts only these reasons. The texts are
+// functions so that each $L() call has a literal string, which the
+// translation tools can extract, and is evaluated in the current locale.
 const actions = {
 	reboot: {
 		method: 'reboot',
 		reason: 'reset',
-		title: 'Reboot',
-		question: 'Reboot the device now?'
+		title: () => $L('Reboot'),
+		question: () => $L('Reboot the device now?')
 	},
 	shutdown: {
 		method: 'shutdown',
 		reason: 'localKey',
-		title: 'Shut Down',
-		question: 'Shut down the device now? To start it again, unplug the power and plug it back in, or press the power button if the board has one.'
+		title: () => $L('Shut Down'),
+		question: () => $L('Shut down the device now? To start it again, unplug the power and plug it back in, or press the power button if the board has one.')
 	}
 };
 
@@ -84,18 +86,18 @@ class System extends React.Component {
 				<Alert
 					type="overlay"
 					open={!!action}
-					title={action ? $L(action.title) : ''}
+					title={action ? action.title() : ''}
 					onClose={this.cancel}
 					buttons={[
 						<Button key="ok" disabled={busy} onClick={this.confirm} data-component-id="confirm">
-							{busy ? $L('Please wait...') : (action ? $L(action.title) : '')}
+							{busy ? $L('Please wait...') : (action ? action.title() : '')}
 						</Button>,
 						<Button key="cancel" disabled={busy} onClick={this.cancel} data-component-id="cancel">
 							{$L('Cancel')}
 						</Button>
 					]}
 				>
-					{action ? $L(action.question) : ''}
+					{action ? action.question() : ''}
 				</Alert>
 			</div>
 		);

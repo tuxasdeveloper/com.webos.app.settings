@@ -24,21 +24,26 @@ import LS2Request from '@enact/webos/LS2Request';
 import {EndPoints} from '../../store/service';
 import css from './Sound.module.less';
 
-// Readable names for the outputs and inputs audiod reports
+// How long the volume slider must be still before the volume is sent
+const VOLUME_DELAY = 200;
+
+// Readable names for the outputs and inputs audiod reports. Functions, so
+// that $L() gets literal strings the translation tools can extract.
 const deviceLabels = {
-	pcm_output: 'HDMI 0',
-	pcm_output1: 'HDMI 1',
-	pcm_headphone: 'Headphones',
-	pcm_input: 'Built-in microphone',
-	bluetooth_speaker0: 'Bluetooth speaker',
-	usb_speaker0: 'USB speaker',
-	usb_speaker1: 'USB speaker 2',
-	usb_mic0: 'USB microphone',
-	usb_mic1: 'USB microphone 2'
+	pcm_output: () => $L('HDMI 0'),
+	pcm_output1: () => $L('HDMI 1'),
+	pcm_headphone: () => $L('Headphones'),
+	pcm_input: () => $L('Built-in microphone'),
+	bluetooth_speaker0: () => $L('Bluetooth speaker'),
+	usb_speaker0: () => $L('USB speaker'),
+	usb_speaker1: () => $L('USB speaker 2'),
+	usb_mic0: () => $L('USB microphone'),
+	usb_mic1: () => $L('USB microphone 2')
 };
 
 const deviceLabel = (device) => {
-	const label = $L(deviceLabels[device.deviceName] || device.deviceName);
+	const name = deviceLabels[device.deviceName];
+	const label = name ? name() : device.deviceName;
 	const detail = device.deviceNameDetail;
 	if (!device.connected) {
 		return label + ' (' + $L('not connected') + ')';
@@ -81,6 +86,10 @@ class Sound extends React.Component {
 	}
 
 	componentWillUnmount () {
+		// Leaving the panel mid-drag still applies the last value
+		if (this.volumeTimer) {
+			this.sendVolume();
+		}
 		this.requests.forEach((request) => request.cancel());
 		this.requests = [];
 	}
@@ -105,7 +114,8 @@ class Sound extends React.Component {
 		const status = res && res.volumeStatus;
 		if (status) {
 			this.setState({
-				volume: status.volume,
+				// Keep the slider where the user is moving it until that value is sent
+				volume: this.volumeTimer ? this.state.volume : status.volume,
 				muted: status.muted,
 				activeOutput: status.soundOutput
 			});
@@ -134,13 +144,25 @@ class Sound extends React.Component {
 		});
 	};
 
+	// The slider fires onChange on every step of a drag. Send only the value it
+	// settles on, once it has been still for VOLUME_DELAY ms.
 	handleVolumeChange = ({value}) => {
 		this.setState({volume: value});
-		if (this.state.activeOutput) {
+		this.pendingVolume = value;
+		clearTimeout(this.volumeTimer);
+		this.volumeTimer = setTimeout(this.sendVolume, VOLUME_DELAY);
+	};
+
+	sendVolume = () => {
+		clearTimeout(this.volumeTimer);
+		this.volumeTimer = null;
+		const volume = this.pendingVolume;
+		this.pendingVolume = null;
+		if (volume !== null && volume !== undefined && this.state.activeOutput) {
 			new LS2Request().send({
 				service: EndPoints.audio + '/master',
 				method: 'setVolume',
-				parameters: {soundOutput: this.state.activeOutput, volume: value}
+				parameters: {soundOutput: this.state.activeOutput, volume}
 			});
 		}
 	};

@@ -25,11 +25,13 @@ import IconButton from '@enact/sandstone/Icon';
 import css from '../App/App.module.less';
 import GeneralPanel from '../views/General/GeneralPanel';
 import NetworkPanel from '../views/Network/NetworkPanel';
+import SoundPanel from '../views/Sound/SoundPanel';
+import SystemPanel from '../views/System/SystemPanel';
 import NavBar from './NavBar';
 
 import { removePath } from '../actions';
 import { getTimeZone, getCountry, getCountryValues, getCountryRegionValues, getTimeZoneValues } from '../actions/globalAction';
-const panelMap = ['General', 'Network'];
+const panelMap = ['General', 'Network', 'Sound', 'System'];
 
 
 class MainPanels extends React.Component {
@@ -90,6 +92,8 @@ class MainPanels extends React.Component {
 				<Panels className={css.panels} noCloseButton index={panelMap.indexOf(this.props.category)} noAnimation>
 					<GeneralPanel path={this.props.path} data-component-id="general" />
 					<NetworkPanel path={this.props.path} data-component-id="network"/>
+					<SoundPanel path={this.props.path} data-component-id="sound" />
+					<SystemPanel path={this.props.path} data-component-id="system" />
 				</Panels>
 				<IconButton
 					backgroundOpacity={'transparent'}

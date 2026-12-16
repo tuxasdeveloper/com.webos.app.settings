@@ -22,6 +22,8 @@ export const EndPoints = {
 
 	settingService: 'luna://com.webos.settingsservice',
 	appManager: 'luna://com.webos.applicationManager/',
+	audio: 'luna://com.webos.service.audio',
+	power: 'luna://com.webos.service.power2',
 	connectionManager: 'luna://com.webos.service.connectionmanager',
 	notification: 'luna://com.webos.notification/',
 	update: 'luna://com.webos.service.update',

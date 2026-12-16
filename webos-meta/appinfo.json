@@ -17,7 +17,7 @@
    "noSplashOnLaunch": true,
    "disableBackHistoryAPI": true,
    "supportQuickStart": false,
-   "requiredPermissions": ["application.launcher","networkconnection.management","networkconnection.query","settings.management",
+   "requiredPermissions": ["application.launcher","audio.management","audio.operation","audio.query","networkconnection.management","networkconnection.query","power.management","settings.management",
       "settings.query","systemsettings.management","systemsettings.query","time.management","time.query",
       "wifi.management","wifi.query"],
    "trustLevel": "trusted",

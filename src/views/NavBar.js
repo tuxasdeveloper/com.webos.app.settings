@@ -71,6 +71,24 @@ class NavBar extends React.Component {
 				>
 					{$L('Network')}
 				</NavButton>
+				<NavButton
+					icon="sound"
+					target="Sound"
+					selected={this.props.category === 'Sound'}
+					onSelect={this.props.setPath}
+					id="sound"
+				>
+					{$L('Sound')}
+				</NavButton>
+				<NavButton
+					icon="power"
+					target="System"
+					selected={this.props.category === 'System'}
+					onSelect={this.props.setPath}
+					id="system"
+				>
+					{$L('System')}
+				</NavButton>
 			</div>
 		);
 	}
